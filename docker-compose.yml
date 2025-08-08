@@ -1,0 +1,39 @@
+
+services:
+  backend:
+    build: ./sms-backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./sms-backend:/app
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:cisco@db:5432/sms
+    depends_on:
+      - db
+
+  frontend:
+    build: ./sms-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./sms-frontend:/app
+    environment:
+      - NODE_ENV=development
+    stdin_open: true
+    tty: true
+
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: cisco
+      POSTGRES_DB: sms
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

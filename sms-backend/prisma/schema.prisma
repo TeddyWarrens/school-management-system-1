@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "linux-musl-openssl-3.0.x"]
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model classes {
+  id       Int        @id @default(autoincrement())
+  name     String     @db.VarChar(50)
+  students students[]
+}
+
+model marks {
+  id         Int       @id @default(autoincrement())
+  student_id Int?
+  subject_id Int?
+  term       String?   @db.VarChar(20)
+  year       Int?
+  score      Decimal?  @db.Decimal(5, 2)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  students   students? @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  subjects   subjects? @relation(fields: [subject_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model parents {
+  id           Int        @id @default(autoincrement())
+  full_name    String     @db.VarChar(100)
+  phone_number String?    @db.VarChar(20)
+  email        String?    @db.VarChar(100)
+  address      String?
+  relationship String?    @db.VarChar(50)
+  created_at   DateTime?  @default(now()) @db.Timestamp(6)
+  students     students[]
+}
+
+model students {
+  id               Int               @id @default(autoincrement())
+  full_name        String            @db.VarChar(100)
+  admission_number String            @unique @db.VarChar(20)
+  gender           String?           @db.VarChar(10)
+  date_of_birth    DateTime?         @db.Date
+  class_id         Int?
+  parent_id        Int?
+  created_at       DateTime?         @default(now()) @db.Timestamp(6)
+  marks            marks[]
+  student_subject  student_subject[]
+  classes          classes?          @relation(fields: [class_id], references: [id], onUpdate: NoAction)
+  parents          parents?          @relation(fields: [parent_id], references: [id], onUpdate: NoAction)
+}
+
+model subjects {
+  id              Int               @id @default(autoincrement())
+  name            String            @db.VarChar(50)
+  marks           marks[]
+  student_subject student_subject[]
+}
+
+model student_subject {
+  id         Int      @id @default(autoincrement())
+  student_id Int
+  subject_id Int
+  student    students @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  subject    subjects @relation(fields: [subject_id], references: [id], onDelete: Cascade)
+
+  @@unique([student_id, subject_id])
+}
+
+model users {
+  id         Int       @id @default(autoincrement())
+  username   String    @unique @db.VarChar(100)
+  password   String    @db.VarChar(255)
+  role       String    @default("staff") @db.VarChar(50)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+}

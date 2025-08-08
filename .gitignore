@@ -1,0 +1,25 @@
+# Node
+node_modules/
+
+
+# Logs
+logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Prisma generated
+/generated/
+.prisma/
+
+# Docker volumes
+volumes/
+
+# Build
+dist/
+build/
+
+# Misc
+*.sqlite
